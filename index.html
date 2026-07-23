@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TA.PURCHASE LEDGER</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#A8762A">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --bg:#F3EEE0;
+    --surface:#FFFDF8;
+    --surface-alt:#EAE1CB;
+    --ink:#2A2320;
+    --ink-soft:#75695C;
+    --brass:#A8762A;
+    --brass-light:#D4AF6A;
+    --burgundy:#6E2A2E;
+    --burgundy-light:#8C3B40;
+    --line:#D9CBA8;
+    --danger:#A83232;
+    --good:#3B6D11;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 64px;}
+
+  .plaque{
+    background:linear-gradient(180deg,var(--brass-light),var(--brass));
+    border-radius:6px;
+    padding:22px 28px;
+    position:relative;
+    box-shadow:0 3px 0 rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.35);
+    margin-bottom:24px;
+  }
+  .plaque::before,.plaque::after{
+    content:'';
+    position:absolute;
+    top:8px;bottom:8px;
+    width:4px;
+    background:rgba(255,255,255,0.25);
+    border-radius:2px;
+  }
+  .plaque::before{left:10px;}
+  .plaque::after{right:10px;}
+  .plaque p{
+    margin:4px 0 0;
+    color:rgba(255,255,255,0.9);
+    font-size:13px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  .shop-name-input{
+    background:transparent;
+    border:none;
+    border-bottom:1px dashed rgba(255,255,255,0.5);
+    font-family:'Playfair Display',serif;
+    font-size:26px;
+    font-weight:700;
+    color:#fff;
+    padding:0 0 2px 0;
+    width:100%;
+    outline:none;
+  }
+  .shop-name-input::placeholder{color:rgba(255,255,255,0.7);}
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+    margin-bottom:24px;
+  }
+  .stat-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:14px 16px;
+  }
+  .stat-card .label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--ink-soft);
+    margin:0 0 6px;
+  }
+  .stat-card .value{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:20px;
+    font-weight:600;
+    color:var(--burgundy);
+    margin:0;
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  .form-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px;
+  }
+  .form-card h2{
+    font-family:'Playfair Display',serif;
+    font-size:17px;
+    margin:0 0 16px;
+    color:var(--burgundy);
+    border-bottom:2px solid var(--line);
+    padding-bottom:10px;
+  }
+  .field{margin-bottom:13px;}
+  .field label{
+    display:block;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+    font-weight:500;
+  }
+  .field input, .field textarea, .field select{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    outline:none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus{
+    border-color:var(--brass);
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .vendor-section-label{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:8px;
+  }
+  .vendor-section-label label{
+    font-size:12px;
+    color:var(--ink-soft);
+    font-weight:500;
+  }
+  .add-vendor-btn{
+    background:none;
+    border:none;
+    color:var(--burgundy);
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    padding:0;
+    text-decoration:underline;
+  }
+  .vendor-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:center;
+  }
+  .vendor-row input{
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fff;
+    font-size:13px;
+    font-family:'Inter',sans-serif;
+    outline:none;
+  }
+  .vendor-row input.vname{flex:1.4;}
+  .vendor-row input.vrate{flex:1;}
+  .vendor-row .remove-vendor{
+    background:none;
+    border:none;
+    color:var(--danger);
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+    padding:4px 6px;
+    flex-shrink:0;
+  }
+
+  .btn{
+    width:100%;
+    padding:11px;
+    border:none;
+    border-radius:6px;
+    background:var(--burgundy);
+    color:#fff;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    letter-spacing:0.3px;
+  }
+  .btn:hover{background:var(--burgundy-light);}
+  .btn-secondary{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1px solid var(--line);
+    margin-top:8px;
+  }
+  .btn-secondary:hover{background:var(--surface-alt);}
+
+  .ledger-controls{
+    display:flex;
+    gap:10px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+  }
+  .ledger-controls input, .ledger-controls select{
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--surface);
+    font-size:13px;
+    font-family:'Inter',sans-serif;
+  }
+  .ledger-controls input[type="text"]{flex:1;min-width:140px;}
+
+  .ticket{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:12px;
+    padding:14px 16px;
+  }
+  .ticket .top{
+    display:flex;
+    gap:12px;
+    margin-bottom:10px;
+  }
+  .ticket .thumb{
+    width:56px;
+    height:56px;
+    border-radius:6px;
+    object-fit:cover;
+    border:1px solid var(--line);
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .ticket .info-text{flex:1;min-width:0;}
+  .ticket .item-name{
+    font-weight:600;
+    font-size:15px;
+    margin:0 0 3px;
+    color:var(--ink);
+  }
+  .ticket .cat-badge, .ticket .size-badge{
+    display:inline-block;
+    background:var(--surface-alt);
+    color:var(--brass);
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    padding:2px 7px;
+    border-radius:10px;
+    margin-left:6px;
+    font-weight:600;
+  }
+  .ticket .size-badge{color:var(--burgundy);}
+  .ticket .meta{
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:0;
+    line-height:1.6;
+  }
+  .vendor-list{
+    border-top:1px dashed var(--line);
+    padding-top:10px;
+    margin-top:2px;
+  }
+  .vendor-list-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:4px 0;
+    font-size:13px;
+  }
+  .vendor-list-row .vname{color:var(--ink);}
+  .vendor-list-row .vrate{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .vendor-list-row.best .vrate{color:var(--good);}
+  .vendor-list-row.best .best-tag{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+    background:#EAF3DE;
+    color:var(--good);
+    padding:1px 6px;
+    border-radius:8px;
+    margin-left:6px;
+  }
+  .ticket .actions{
+    display:flex;
+    gap:6px;
+    margin-top:10px;
+  }
+  .ticket .actions button{
+    border:none;
+    background:none;
+    cursor:pointer;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-decoration:underline;
+    padding:0;
+    font-family:'Inter',sans-serif;
+  }
+  .ticket .actions button.del{color:var(--danger);}
+
+  .empty-state{
+    text-align:center;
+    padding:50px 20px;
+    color:var(--ink-soft);
+    background:var(--surface);
+    border:1px dashed var(--line);
+    border-radius:8px;
+  }
+  .empty-state h3{
+    font-family:'Playfair Display',serif;
+    color:var(--burgundy);
+    margin:0 0 6px;
+  }
+
+  .top-bar{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:10px;
+  }
+  .export-btn{
+    background:var(--surface);
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+    padding:7px 14px;
+    border-radius:6px;
+    font-size:12px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .export-btn:hover{background:var(--surface-alt);}
+  .name-chip{
+    background:var(--surface-alt);
+    color:var(--brass);
+    border:none;
+    padding:6px 12px;
+    border-radius:14px;
+    font-size:13px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+  }
+  .name-chip:hover{background:var(--brass-light);color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="gateOverlay" style="display:flex;position:fixed;inset:0;background:var(--bg);align-items:center;justify-content:center;z-index:200;">
+    <div style="background:var(--surface);border-radius:10px;padding:28px;width:90%;max-width:340px;border:1px solid var(--line);">
+      <h2 id="gateTitle" style="font-family:'Playfair Display',serif;color:var(--burgundy);margin:0 0 6px;font-size:19px;">Set a shop password</h2>
+      <p id="gateSubtitle" style="font-size:13px;color:var(--ink-soft);margin:0 0 14px;">Anyone with this password can open the ledger. Choose one and share it with your staff.</p>
+      <input type="password" id="gatePasswordInput" placeholder="Password" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;margin-bottom:10px;">
+      <input type="password" id="gatePasswordConfirm" placeholder="Confirm password" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;margin-bottom:10px;">
+      <p id="gateError" style="display:none;color:var(--danger);font-size:12px;margin:0 0 10px;">Incorrect password.</p>
+      <button class="btn" id="gateSubmitBtn">Set password & continue</button>
+    </div>
+  </div>
+
+  <div class="plaque">
+    <input id="shopNameInput" class="shop-name-input" placeholder="Your Trophy & Arcade Shop" />
+    <p>Item & vendor price book</p>
+  </div>
+
+  <div id="storageWarning" style="display:none;background:#FCEBEB;color:#791F1F;border:1px solid #F09595;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;">
+    This browser is blocking saved data (private/incognito mode, or storage disabled). Your entries won't be kept after this page closes — switch to normal browsing mode to save permanently.
+  </div>
+
+  <div id="userBar" style="display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin-bottom:20px;font-size:13px;">
+    <span style="color:var(--ink-soft);">Working as <strong id="currentUserLabel" style="color:var(--ink);">—</strong></span>
+    <span>
+      <button id="switchUserBtn" style="background:none;border:none;color:var(--burgundy);text-decoration:underline;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;">Switch user</button>
+      <button id="changePasswordBtn" style="background:none;border:none;color:var(--ink-soft);text-decoration:underline;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;margin-left:10px;">Change password</button>
+    </span>
+  </div>
+
+  <div id="userModal" style="display:none;position:fixed;inset:0;background:rgba(42,35,32,0.5);align-items:center;justify-content:center;z-index:100;">
+    <div style="background:var(--surface);border-radius:10px;padding:24px;width:90%;max-width:360px;">
+      <h2 style="font-family:'Playfair Display',serif;color:var(--burgundy);margin:0 0 6px;font-size:18px;">Who's this?</h2>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 14px;">This device is shared — enter your name so entries show who added them.</p>
+      <div id="knownNamesWrap" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;"></div>
+      <input type="text" id="userNameInput" placeholder="Type your name" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;margin-bottom:12px;">
+      <button class="btn" id="confirmUserBtn">Continue</button>
+    </div>
+  </div>
+
+  <div class="stats" id="statsRow"></div>
+
+  <div class="layout">
+    <div class="form-card">
+      <h2 id="formTitle">Add an item</h2>
+      <div class="field">
+        <label>Item name</label>
+        <input type="text" id="f-item" placeholder="e.g. Golden Cup Trophy">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Category</label>
+          <select id="f-category">
+            <option>Fibre</option>
+            <option>Metal</option>
+            <option>Wooden</option>
+            <option>Base</option>
+            <option>Acrylic</option>
+            <option>Glass</option>
+            <option>Frames</option>
+            <option>Medals</option>
+            <option>Foils</option>
+            <option>Packing material</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Size (optional)</label>
+          <input type="text" id="f-size" placeholder="e.g. 10 inch">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="vendor-section-label">
+          <label>Vendors & rates</label>
+          <button type="button" class="add-vendor-btn" id="addVendorBtn">+ Add vendor</button>
+        </div>
+        <div id="vendorRows"></div>
+      </div>
+
+      <div class="field">
+        <label>Notes (optional)</label>
+        <textarea id="f-notes" rows="2" placeholder="Any detail worth remembering"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Photo (optional)</label>
+        <div style="display:flex;gap:8px;">
+          <label class="btn btn-secondary" style="margin:0;text-align:center;cursor:pointer;">
+            Take photo
+            <input type="file" id="f-photo-camera" accept="image/*" capture="environment" style="display:none;">
+          </label>
+          <label class="btn btn-secondary" style="margin:0;text-align:center;cursor:pointer;">
+            Choose file
+            <input type="file" id="f-photo" accept="image/*" style="display:none;">
+          </label>
+        </div>
+        <div id="photoPreviewWrap" style="display:none;margin-top:8px;position:relative;">
+          <img id="photoPreview" style="width:100%;max-height:140px;object-fit:cover;border-radius:6px;border:1px solid var(--line);">
+          <button type="button" id="removePhotoBtn" style="position:absolute;top:6px;right:6px;background:rgba(42,35,32,0.7);color:#fff;border:none;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;">Remove</button>
+        </div>
+      </div>
+
+      <button class="btn" id="saveBtn">Add item</button>
+      <button class="btn btn-secondary" id="cancelEditBtn" style="display:none;">Cancel edit</button>
+    </div>
+
+    <div>
+      <div class="top-bar">
+        <button class="export-btn" id="exportBtn"><i class="ti ti-download"></i> Export CSV</button>
+      </div>
+      <div class="ledger-controls">
+        <input type="text" id="searchBox" placeholder="Search item name...">
+        <select id="vendorFilter"><option value="">All vendors</option></select>
+        <select id="sortOrder">
+          <option value="name-asc">Item name A-Z</option>
+          <option value="price-asc">Lowest price first</option>
+          <option value="price-desc">Highest price first</option>
+        </select>
+      </div>
+      <div id="ledgerList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let items = [];
+let editingId = null;
+let currentPhoto = null;
+let vendorRowCount = 0;
+let currentUser = null;
+let knownNames = [];
+
+function uid(){ return 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+function money(n){ return '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function lsGet(key){
+  try{
+    const v = localStorage.getItem(key);
+    return v === null ? null : v;
+  }catch(e){
+    return null;
+  }
+}
+function lsSet(key, value){
+  try{
+    localStorage.setItem(key, value);
+    return true;
+  }catch(e){
+    console.error('Storage error', e);
+    showStorageWarning();
+    return false;
+  }
+}
+function showStorageWarning(){
+  const el = document.getElementById('storageWarning');
+  if(el) el.style.display = 'block';
+}
+
+function b64(s){ return btoa(unescape(encodeURIComponent(s))); }
+function unb64(s){ try{ return decodeURIComponent(escape(atob(s))); }catch(e){ return ''; } }
+
+let gateMode = 'setup';
+
+function initGate(){
+  const stored = lsGet('shopPassword');
+  const unlocked = sessionStorage.getItem('unlocked');
+  if(stored && unlocked === 'yes'){
+    document.getElementById('gateOverlay').style.display = 'none';
+    startApp();
+    return;
+  }
+  if(stored){
+    gateMode = 'unlock';
+    document.getElementById('gateTitle').textContent = 'Enter shop password';
+    document.getElementById('gateSubtitle').textContent = 'This device is protected. Ask a teammate if you don\'t have it.';
+    document.getElementById('gatePasswordConfirm').style.display = 'none';
+    document.getElementById('gateSubmitBtn').textContent = 'Unlock';
+  } else {
+    gateMode = 'setup';
+    document.getElementById('gateTitle').textContent = 'Set a shop password';
+    document.getElementById('gateSubtitle').textContent = 'Anyone with this password can open the ledger. Choose one and share it with your staff.';
+    document.getElementById('gatePasswordConfirm').style.display = 'block';
+    document.getElementById('gateSubmitBtn').textContent = 'Set password & continue';
+  }
+  document.getElementById('gateError').style.display = 'none';
+  document.getElementById('gatePasswordInput').value = '';
+  document.getElementById('gatePasswordConfirm').value = '';
+}
+
+function handleGateSubmit(){
+  const pw = document.getElementById('gatePasswordInput').value;
+  if(!pw){ return; }
+  if(gateMode === 'setup'){
+    const confirmPw = document.getElementById('gatePasswordConfirm').value;
+    if(pw !== confirmPw){
+      document.getElementById('gateError').textContent = "Passwords don't match.";
+      document.getElementById('gateError').style.display = 'block';
+      return;
+    }
+    lsSet('shopPassword', b64(pw));
+    sessionStorage.setItem('unlocked', 'yes');
+    document.getElementById('gateOverlay').style.display = 'none';
+    startApp();
+  } else {
+    const stored = unb64(lsGet('shopPassword') || '');
+    if(pw === stored){
+      sessionStorage.setItem('unlocked', 'yes');
+      document.getElementById('gateOverlay').style.display = 'none';
+      startApp();
+    } else {
+      document.getElementById('gateError').textContent = 'Incorrect password.';
+      document.getElementById('gateError').style.display = 'block';
+    }
+  }
+}
+
+function openChangePassword(){
+  gateMode = 'setup';
+  document.getElementById('gateTitle').textContent = 'Change shop password';
+  document.getElementById('gateSubtitle').textContent = 'Set a new password. Everyone will need it next time they unlock.';
+  document.getElementById('gatePasswordConfirm').style.display = 'block';
+  document.getElementById('gateSubmitBtn').textContent = 'Save new password';
+  document.getElementById('gateError').style.display = 'none';
+  document.getElementById('gatePasswordInput').value = '';
+  document.getElementById('gatePasswordConfirm').value = '';
+  document.getElementById('gateOverlay').style.display = 'flex';
+}
+
+async function loadUser(){
+  currentUser = lsGet('currentUser');
+  const raw = lsGet('staffNames');
+  knownNames = raw ? JSON.parse(raw) : [];
+  if(!currentUser){
+    openUserModal();
+  } else {
+    document.getElementById('currentUserLabel').textContent = currentUser;
+  }
+}
+
+function openUserModal(){
+  const wrap = document.getElementById('knownNamesWrap');
+  wrap.innerHTML = knownNames.map(n => `<button type="button" class="name-chip" onclick="pickKnownName('${escapeHtml(n)}')">${escapeHtml(n)}</button>`).join('');
+  document.getElementById('userNameInput').value = '';
+  document.getElementById('userModal').style.display = 'flex';
+}
+
+function pickKnownName(name){
+  document.getElementById('userNameInput').value = name;
+}
+
+async function confirmUser(){
+  const name = document.getElementById('userNameInput').value.trim();
+  if(!name){ alert('Enter your name to continue.'); return; }
+  currentUser = name;
+  document.getElementById('currentUserLabel').textContent = name;
+  document.getElementById('userModal').style.display = 'none';
+  lsSet('currentUser', name);
+  if(!knownNames.includes(name)){
+    knownNames.push(name);
+    lsSet('staffNames', JSON.stringify(knownNames));
+  }
+  render();
+}
+
+async function startApp(){
+  await loadUser();
+  const shop = lsGet('shopName');
+  if(shop) document.getElementById('shopNameInput').value = shop;
+  const raw = lsGet('items');
+  items = raw ? JSON.parse(raw) : [];
+  addVendorRow();
+  render();
+}
+
+async function saveItems(){
+  lsSet('items', JSON.stringify(items));
+}
+
+async function saveShopName(){
+  lsSet('shopName', document.getElementById('shopNameInput').value);
+}
+
+function addVendorRow(name, rate){
+  vendorRowCount++;
+  const id = 'vrow_' + vendorRowCount;
+  const wrap = document.createElement('div');
+  wrap.className = 'vendor-row';
+  wrap.id = id;
+  wrap.innerHTML = `
+    <input type="text" class="vname" placeholder="Vendor name" value="${name ? escapeHtml(name) : ''}">
+    <input type="number" class="vrate" min="0" step="0.01" placeholder="Rate (₹)" value="${rate !== undefined ? rate : ''}">
+    <button type="button" class="remove-vendor" onclick="removeVendorRow('${id}')">&times;</button>
+  `;
+  document.getElementById('vendorRows').appendChild(wrap);
+}
+
+function removeVendorRow(id){
+  const rows = document.querySelectorAll('#vendorRows .vendor-row');
+  if(rows.length <= 1){
+    document.getElementById(id).querySelector('.vname').value = '';
+    document.getElementById(id).querySelector('.vrate').value = '';
+    return;
+  }
+  document.getElementById(id).remove();
+}
+
+function clearVendorRows(){
+  document.getElementById('vendorRows').innerHTML = '';
+}
+
+function collectVendorRows(){
+  const rows = document.querySelectorAll('#vendorRows .vendor-row');
+  const vendors = [];
+  rows.forEach(row => {
+    const name = row.querySelector('.vname').value.trim();
+    const rate = parseFloat(row.querySelector('.vrate').value);
+    if(name){
+      vendors.push({ name, rate: isNaN(rate) ? 0 : rate });
+    }
+  });
+  return vendors;
+}
+
+function readAndResizeImage(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 500;
+        let w = img.width, h = img.height;
+        if(w > h && w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; }
+        else if(h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function showPhotoPreview(dataUrl){
+  currentPhoto = dataUrl;
+  document.getElementById('photoPreview').src = dataUrl;
+  document.getElementById('photoPreviewWrap').style.display = 'block';
+}
+
+function clearPhotoPreview(){
+  currentPhoto = null;
+  document.getElementById('f-photo').value = '';
+  document.getElementById('f-photo-camera').value = '';
+  document.getElementById('photoPreviewWrap').style.display = 'none';
+  document.getElementById('photoPreview').src = '';
+}
+
+function resetForm(){
+  editingId = null;
+  document.getElementById('f-item').value = '';
+  document.getElementById('f-category').value = 'Fibre';
+  document.getElementById('f-size').value = '';
+  document.getElementById('f-notes').value = '';
+  clearVendorRows();
+  addVendorRow();
+  clearPhotoPreview();
+  document.getElementById('formTitle').textContent = 'Add an item';
+  document.getElementById('saveBtn').textContent = 'Add item';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+}
+
+async function handleSave(){
+  const item = document.getElementById('f-item').value.trim();
+  const category = document.getElementById('f-category').value;
+  const size = document.getElementById('f-size').value.trim();
+  const notes = document.getElementById('f-notes').value.trim();
+  const vendors = collectVendorRows();
+
+  if(!item){
+    alert('Please enter the item name.');
+    return;
+  }
+  if(vendors.length === 0){
+    alert('Add at least one vendor name for this item.');
+    return;
+  }
+
+  const record = {
+    id: editingId || uid(),
+    item, category, size, notes,
+    vendors,
+    photo: currentPhoto || null,
+    addedBy: currentUser,
+    lastEditedBy: null
+  };
+
+  if(editingId){
+    const idx = items.findIndex(p => p.id === editingId);
+    if(idx > -1){
+      record.photo = currentPhoto !== null ? currentPhoto : items[idx].photo;
+      record.addedBy = items[idx].addedBy || currentUser;
+      record.lastEditedBy = currentUser;
+      items[idx] = record;
+    }
+  } else {
+    items.push(record);
+  }
+
+  await saveItems();
+  resetForm();
+  render();
+}
+
+function editEntry(id){
+  const p = items.find(x => x.id === id);
+  if(!p) return;
+  editingId = id;
+  document.getElementById('f-item').value = p.item;
+  document.getElementById('f-category').value = p.category;
+  document.getElementById('f-size').value = p.size || '';
+  document.getElementById('f-notes').value = p.notes || '';
+  clearVendorRows();
+  p.vendors.forEach(v => addVendorRow(v.name, v.rate));
+  if(p.photo){ showPhotoPreview(p.photo); } else { clearPhotoPreview(); }
+  document.getElementById('formTitle').textContent = 'Edit item';
+  document.getElementById('saveBtn').textContent = 'Save changes';
+  document.getElementById('cancelEditBtn').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function deleteEntry(id){
+  if(!confirm('Delete this item and its vendor rates?')) return;
+  items = items.filter(p => p.id !== id);
+  await saveItems();
+  if(editingId === id) resetForm();
+  render();
+}
+
+function bestRate(p){
+  if(!p.vendors || p.vendors.length === 0) return null;
+  return Math.min(...p.vendors.map(v => v.rate));
+}
+
+function getFilteredSorted(){
+  const search = document.getElementById('searchBox').value.toLowerCase();
+  const vendorF = document.getElementById('vendorFilter').value;
+  const sort = document.getElementById('sortOrder').value;
+
+  let list = items.filter(p => {
+    const matchSearch = !search || p.item.toLowerCase().includes(search);
+    const matchVendor = !vendorF || p.vendors.some(v => v.name === vendorF);
+    return matchSearch && matchVendor;
+  });
+
+  list.sort((a,b) => {
+    if(sort === 'name-asc') return a.item.localeCompare(b.item);
+    if(sort === 'price-asc') return bestRate(a) - bestRate(b);
+    if(sort === 'price-desc') return bestRate(b) - bestRate(a);
+    return 0;
+  });
+  return list;
+}
+
+function renderVendorFilter(){
+  const sel = document.getElementById('vendorFilter');
+  const current = sel.value;
+  const vendorSet = new Set();
+  items.forEach(p => p.vendors.forEach(v => vendorSet.add(v.name)));
+  const vendors = [...vendorSet].sort();
+  sel.innerHTML = '<option value="">All vendors</option>' + vendors.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+  sel.value = vendors.includes(current) ? current : '';
+}
+
+function renderStats(){
+  const totalItems = items.length;
+  const vendorSet = new Set();
+  items.forEach(p => p.vendors.forEach(v => vendorSet.add(v.name)));
+  const totalVendors = vendorSet.size;
+  const bestRates = items.map(bestRate).filter(r => r !== null);
+  const avgBest = bestRates.length ? bestRates.reduce((s,r) => s+r, 0) / bestRates.length : 0;
+  const multiVendorItems = items.filter(p => p.vendors.length > 1).length;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><p class="label">Items tracked</p><p class="value">${totalItems}</p></div>
+    <div class="stat-card"><p class="label">Vendors</p><p class="value">${totalVendors}</p></div>
+    <div class="stat-card"><p class="label">Avg best price</p><p class="value">${money(avgBest)}</p></div>
+    <div class="stat-card"><p class="label">Multi-vendor items</p><p class="value">${multiVendorItems}</p></div>
+  `;
+}
+
+function renderLedger(){
+  const list = getFilteredSorted();
+  const container = document.getElementById('ledgerList');
+  if(list.length === 0){
+    container.innerHTML = `<div class="empty-state"><h3>No items yet</h3><p>Add your first item using the form on the left.</p></div>`;
+    return;
+  }
+  container.innerHTML = list.map(p => {
+    const min = bestRate(p);
+    const sortedVendors = [...p.vendors].sort((a,b) => a.rate - b.rate);
+    const vendorRowsHtml = sortedVendors.map(v => `
+      <div class="vendor-list-row ${v.rate === min ? 'best' : ''}">
+        <span class="vname">${escapeHtml(v.name)}${v.rate === min && p.vendors.length > 1 ? '<span class="best-tag">Best</span>' : ''}</span>
+        <span class="vrate">${money(v.rate)}</span>
+      </div>
+    `).join('');
+
+    return `
+    <div class="ticket">
+      <div class="top">
+        ${p.photo ? `<img class="thumb" src="${p.photo}" onclick="window.open(this.src,'_blank')">` : ''}
+        <div class="info-text">
+          <p class="item-name">${escapeHtml(p.item)}<span class="cat-badge">${escapeHtml(p.category)}</span>${p.size ? `<span class="size-badge">${escapeHtml(p.size)}</span>` : ''}</p>
+          ${p.notes ? `<p class="meta">${escapeHtml(p.notes)}</p>` : ''}
+          ${p.addedBy ? `<p class="meta">Added by ${escapeHtml(p.addedBy)}${p.lastEditedBy && p.lastEditedBy !== p.addedBy ? ', edited by ' + escapeHtml(p.lastEditedBy) : ''}</p>` : ''}
+        </div>
+      </div>
+      <div class="vendor-list">${vendorRowsHtml}</div>
+      <div class="actions">
+        <button onclick="editEntry('${p.id}')">Edit</button>
+        <button class="del" onclick="deleteEntry('${p.id}')">Delete</button>
+      </div>
+    </div>
+  `;
+  }).join('');
+}
+
+function render(){
+  renderVendorFilter();
+  renderStats();
+  renderLedger();
+}
+
+function exportCsv(){
+  if(items.length === 0){ alert('No items to export yet.'); return; }
+  const headers = ['Item','Category','Size','Vendor','Rate','Notes'];
+  const rows = [];
+  items.forEach(p => {
+    p.vendors.forEach(v => {
+      rows.push([p.item, p.category, p.size || '', v.name, v.rate, (p.notes||'').replace(/\n/g,' ')]);
+    });
+  });
+  const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'item-vendor-price-book.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('saveBtn').addEventListener('click', handleSave);
+document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+document.getElementById('searchBox').addEventListener('input', renderLedger);
+document.getElementById('vendorFilter').addEventListener('change', renderLedger);
+document.getElementById('sortOrder').addEventListener('change', renderLedger);
+document.getElementById('exportBtn').addEventListener('click', exportCsv);
+document.getElementById('shopNameInput').addEventListener('change', saveShopName);
+document.getElementById('addVendorBtn').addEventListener('click', () => addVendorRow());
+document.getElementById('switchUserBtn').addEventListener('click', openUserModal);
+document.getElementById('confirmUserBtn').addEventListener('click', confirmUser);
+document.getElementById('gateSubmitBtn').addEventListener('click', handleGateSubmit);
+document.getElementById('changePasswordBtn').addEventListener('click', openChangePassword);
+document.getElementById('gatePasswordInput').addEventListener('keydown', (e) => { if(e.key === 'Enter') handleGateSubmit(); });
+document.getElementById('gatePasswordConfirm').addEventListener('keydown', (e) => { if(e.key === 'Enter') handleGateSubmit(); });
+
+async function handlePhotoFile(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  try{
+    const dataUrl = await readAndResizeImage(file);
+    showPhotoPreview(dataUrl);
+  }catch(err){
+    alert('Could not load that image. Try a different file.');
+  }
+}
+document.getElementById('f-photo').addEventListener('change', handlePhotoFile);
+document.getElementById('f-photo-camera').addEventListener('change', handlePhotoFile);
+document.getElementById('removePhotoBtn').addEventListener('click', clearPhotoPreview);
+
+initGate();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

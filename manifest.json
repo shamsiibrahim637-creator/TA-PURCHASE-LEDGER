@@ -1,0 +1,13 @@
+{
+  "name": "TA.PURCHASE LEDGER",
+  "short_name": "TA.Ledger",
+  "description": "Track items, sizes, and vendor rates for the shop",
+  "start_url": "index.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#F3EEE0",
+  "theme_color": "#A8762A",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
